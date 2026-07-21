@@ -11,16 +11,20 @@ class NetworkBlocked(PermissionError):
     """Raised after an outbound connection is recorded and blocked."""
 
 
-def install_network_observer() -> None:
-    """Record outbound TCP connection attempts made by the worker process.
+def install_network_observer(mode: str = "block-external") -> None:
+    """Record Python TCP connection attempts and optionally block external hosts.
 
-    The demo observer is intentionally small: it records destinations and blocks
-    non-loopback connections. It is not a production sandbox or packet monitor.
+    This observer instruments Python's socket module. It is evidence collection,
+    not a kernel security boundary, and cannot observe native extensions or child
+    processes that bypass Python's socket functions.
     """
 
     log_path_value = os.environ.get("EFFECTLINT_NETWORK_LOG")
-    if not log_path_value:
+    if not log_path_value or mode == "off":
         return
+    if mode not in {"block-external", "observe"}:
+        raise ValueError(f"Unsupported network observer mode: {mode}")
+
     log_path = Path(log_path_value)
     real_create_connection = socket.create_connection
     real_connect = socket.socket.connect
@@ -39,21 +43,25 @@ def install_network_observer() -> None:
         with log_path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, sort_keys=True) + "\n")
 
-    def allowed(address: Any) -> bool:
+    def external(address: Any) -> bool:
         host = str(address[0] if isinstance(address, tuple) else address)
-        return host in {"127.0.0.1", "localhost", "::1"}
+        return host not in {"127.0.0.1", "localhost", "::1"}
 
-    def observed_create_connection(address: Any, *args: Any, **kwargs: Any):
+    def observed_create_connection(
+        address: Any,
+        *args: Any,
+        **kwargs: Any,
+    ) -> socket.socket:
         log(address)
-        if not allowed(address):
-            raise NetworkBlocked(f"EffectLint demo sandbox blocked network connection to {address!r}")
+        if mode == "block-external" and external(address):
+            raise NetworkBlocked(f"EffectLint blocked network connection to {address!r}")
         return real_create_connection(address, *args, **kwargs)
 
-    def observed_connect(sock: socket.socket, address: Any):
+    def observed_connect(sock: socket.socket, address: Any) -> None:
         log(address)
-        if not allowed(address):
-            raise NetworkBlocked(f"EffectLint demo sandbox blocked network connection to {address!r}")
-        return real_connect(sock, address)
+        if mode == "block-external" and external(address):
+            raise NetworkBlocked(f"EffectLint blocked network connection to {address!r}")
+        real_connect(sock, address)
 
-    socket.create_connection = observed_create_connection  # type: ignore[assignment]
-    socket.socket.connect = observed_connect  # type: ignore[method-assign]
+    socket.create_connection = observed_create_connection
+    socket.socket.connect = observed_connect  # type: ignore[assignment]

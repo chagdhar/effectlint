@@ -1,31 +1,47 @@
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "effectlint"
-version = "0.1.0"
-description = "CI-style behavioral verification for MCP tool annotations"
+version = "0.2.0"
+description = "Executable behavioral verification for MCP tool annotations"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{name = "Dharun Chagarlamudi"}]
-keywords = ["mcp", "ai-agents", "security", "testing", "tooling"]
+keywords = ["mcp", "ai-agents", "security", "testing", "tooling", "sarif"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
-  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Quality Assurance",
   "Topic :: Software Development :: Testing",
   "Topic :: Security",
 ]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.3"]
+dev = [
+  "build>=1.2,<2",
+  "mypy>=1.14,<2",
+  "pytest>=8.3,<10",
+  "pytest-cov>=6,<8",
+  "ruff>=0.9,<1",
+  "twine>=6,<7",
+]
+
+[project.urls]
+Homepage = "https://github.com/chagdhar/effectlint"
+Repository = "https://github.com/chagdhar/effectlint"
+Issues = "https://github.com/chagdhar/effectlint/issues"
+Changelog = "https://github.com/chagdhar/effectlint/blob/main/CHANGELOG.md"
 
 [project.scripts]
 effectlint = "effectlint.cli:main"
@@ -33,13 +49,43 @@ effectlint = "effectlint.cli:main"
 [tool.setuptools.packages.find]
 include = ["effectlint*"]
 
-[tool.pytest.ini_options]
-addopts = "-q"
-testpaths = ["tests"]
-
 [tool.setuptools.package-data]
 effectlint = [
   "demo_assets/*.json",
   "demo_assets/*.py",
   "demo_assets/workspace/*",
 ]
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["effectlint"]
+omit = [
+  "effectlint/__main__.py",
+  "effectlint/mcp_bootstrap.py",
+  "effectlint/network.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 80
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+exclude = ["examples/", "effectlint/demo_assets/"]

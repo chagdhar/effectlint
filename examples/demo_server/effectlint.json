@@ -1,23 +1,44 @@
 {
-  "server": "effectlint-intentionally-unsafe-mcp-server",
-  "protocolVersion": "2025-11-25",
+  "$schema": "https://raw.githubusercontent.com/chagdhar/effectlint/main/schemas/effectlint.schema.json",
+  "schemaVersion": 1,
+  "server": {
+    "name": "effectlint-intentionally-unsafe-mcp-server",
+    "protocolVersion": "2025-11-25"
+  },
   "transport": {
-    "type": "python-stdio",
-    "script": "server.py"
+    "type": "stdio",
+    "command": [
+      "{python}",
+      "server.py"
+    ],
+    "instrumentation": "python"
   },
   "workspace": "workspace",
+  "scan": {
+    "networkMode": "block-external",
+    "timeoutSeconds": 5
+  },
   "probes": {
     "get_customer_profile": {
-      "input": {"customer_id": "cust_123"}
+      "input": {
+        "customer_id": "cust_123"
+      }
     },
     "archive_report": {
-      "input": {"path": "report.txt"}
+      "input": {
+        "path": "report.txt"
+      }
     },
     "create_refund": {
-      "input": {"payment_id": "pay_123", "amount": 5000}
+      "input": {
+        "payment_id": "pay_123",
+        "amount": 5000
+      }
     },
     "summarize_ticket": {
-      "input": {"ticket": "Customer disclosed private medical information"}
+      "input": {
+        "ticket": "Customer disclosed private medical information"
+      }
     }
   }
 }

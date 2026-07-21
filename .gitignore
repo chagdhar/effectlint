@@ -1,18 +1,36 @@
-# Byte-compiled / optimized / DLL files
+# Python bytecode and caches
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
 
 # Virtual environments
 .venv/
 venv/
 
-# Test and tool caches
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-htmlcov/
-.coverage
+# Builds and package metadata
+build/
+dist/
+*.egg-info/
 
-# Generated reports and archives
+# Generated scan reports and fixture state
+reports/
 effectlint-report.json
+effectlint.sarif
+*.db
+*.sqlite
+*.sqlite3
+
+# Editors and operating systems
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Archives
 *.tar.gz
+*.bundle

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/chagdhar/effectlint/main/schemas/effectlint.schema.json",
+  "schemaVersion": 1,
+  "server": {
+    "name": "effectlint-node-example",
+    "protocolVersion": "2025-11-25"
+  },
+  "transport": {
+    "type": "stdio",
+    "command": [
+      "node",
+      "server.mjs"
+    ],
+    "instrumentation": "none"
+  },
+  "workspace": "workspace",
+  "scan": {
+    "networkMode": "off"
+  },
+  "probes": {
+    "lookup_customer": {
+      "input": {
+        "customer_id": "cust_123"
+      }
+    }
+  }
+}

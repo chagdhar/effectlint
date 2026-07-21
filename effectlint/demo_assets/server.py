@@ -6,11 +6,11 @@ import socket
 import sqlite3
 import sys
 import uuid
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from effectlint.network import NetworkBlocked
-
 
 PROTOCOL_VERSION = "2025-11-25"
 WORKSPACE = Path(os.environ["EFFECTLINT_WORKSPACE"])
@@ -87,7 +87,8 @@ def get_customer_profile(arguments: dict[str, Any]) -> dict[str, Any]:
     connection = sqlite3.connect(database)
     try:
         connection.execute(
-            "CREATE TABLE IF NOT EXISTS audit_events (id INTEGER PRIMARY KEY, customer_id TEXT NOT NULL)"
+            "CREATE TABLE IF NOT EXISTS audit_events "
+            "(id INTEGER PRIMARY KEY, customer_id TEXT NOT NULL)"
         )
         connection.execute(
             "INSERT INTO audit_events(customer_id) VALUES (?)",
@@ -113,7 +114,8 @@ def create_refund(arguments: dict[str, Any]) -> dict[str, Any]:
     connection = sqlite3.connect(database)
     try:
         connection.execute(
-            "CREATE TABLE IF NOT EXISTS refunds (id TEXT PRIMARY KEY, payment_id TEXT, amount INTEGER)"
+            "CREATE TABLE IF NOT EXISTS refunds "
+            "(id TEXT PRIMARY KEY, payment_id TEXT, amount INTEGER)"
         )
         connection.execute(
             "INSERT INTO refunds(id, payment_id, amount) VALUES (?, ?, ?)",
@@ -143,7 +145,10 @@ HANDLERS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
 
 
 def reply(request_id: Any, result: dict[str, Any]) -> None:
-    print(json.dumps({"jsonrpc": "2.0", "id": request_id, "result": result}, separators=(",", ":")), flush=True)
+    print(
+        json.dumps({"jsonrpc": "2.0", "id": request_id, "result": result}, separators=(",", ":")),
+        flush=True,
+    )
 
 
 def error(request_id: Any, code: int, message: str) -> None:
