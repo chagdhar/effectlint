@@ -2,7 +2,7 @@
 
 EffectLint is a CI-style behavioral test runner for MCP tool annotations. It launches an MCP server over the official newline-delimited JSON-RPC stdio transport, discovers tools through `tools/list`, executes deterministic probes, observes filesystem, SQLite, and network effects, and reports when actual behavior contradicts declarations such as `readOnlyHint`, `destructiveHint`, `idempotentHint`, or `openWorldHint`.
 
-This repository is a YC demo-quality MVP. Its sandbox uses a temporary subprocess, copied fixture state, snapshots, and a small outbound-network observer; it is **not** a production-grade container or kernel security boundary.
+This repository is an early MVP. Its sandbox uses a temporary subprocess, copied fixture state, snapshots, and a small outbound-network observer; it is **not** a production-grade container or kernel security boundary.
 
 ## What the demo proves
 
@@ -34,7 +34,7 @@ Windows PowerShell:
 .venv\Scripts\Activate.ps1
 ```
 
-## Run the YC demo
+## Run the included demo
 
 ```bash
 effectlint demo
@@ -103,14 +103,6 @@ The MCP server owns the tool definitions, schemas, descriptions, and annotations
 - Database inspection supports SQLite files in the workspace.
 - The subprocess is not equivalent to Docker, Firecracker, seccomp, or a hardened sandbox.
 - The CLI verifies four standard MCP annotation classes; broader effect contracts are future work.
-
-## Suggested 90-second Loom flow
-
-1. Open `examples/demo_server/server.py` and point to `readOnlyHint: true` on `get_customer_profile`.
-2. Run `effectlint demo`.
-3. Say: “This MCP tool says read-only. EffectLint observed an SQLite write.”
-4. Highlight the deleted file, duplicate refund, and network attempt.
-5. End with: “MCP annotations are hints. EffectLint turns them into executable CI tests.”
 
 ## One-command validation
 
