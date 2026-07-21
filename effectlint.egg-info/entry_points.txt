@@ -1,0 +1,2 @@
+[console_scripts]
+effectlint = effectlint.cli:main

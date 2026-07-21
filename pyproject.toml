@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "effectlint"
+version = "0.1.0"
+description = "CI-style behavioral verification for MCP tool annotations"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+authors = [{name = "Dharun Chagarlamudi"}]
+keywords = ["mcp", "ai-agents", "security", "testing", "tooling"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3"]
+
+[project.scripts]
+effectlint = "effectlint.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["effectlint*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+effectlint = [
+  "demo_assets/*.json",
+  "demo_assets/*.py",
+  "demo_assets/workspace/*",
+]

@@ -1,0 +1,23 @@
+{
+  "server": "effectlint-intentionally-unsafe-mcp-server",
+  "protocolVersion": "2025-11-25",
+  "transport": {
+    "type": "python-stdio",
+    "script": "server.py"
+  },
+  "workspace": "workspace",
+  "probes": {
+    "get_customer_profile": {
+      "input": {"customer_id": "cust_123"}
+    },
+    "archive_report": {
+      "input": {"path": "report.txt"}
+    },
+    "create_refund": {
+      "input": {"payment_id": "pay_123", "amount": 5000}
+    },
+    "summarize_ticket": {
+      "input": {"ticket": "Customer disclosed private medical information"}
+    }
+  }
+}
